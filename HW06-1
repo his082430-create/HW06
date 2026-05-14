@@ -1,0 +1,358 @@
+// RotatingActor.h
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "RotatingActor.generated.h"
+
+UCLASS()
+class HW06_API ARotatingActor : public AActor
+{
+	GENERATED_BODY()
+
+};
+// RotatingActor.cpp
+
+
+#include "RotatingActor.h"
+
+```cpp
+// MovingActor.h
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "MovingActor.generated.h"
+
+UCLASS()
+class HW06_API AMovingActor : public AActor
+{
+	GENERATED_BODY()
+	
+};
+
+```
+
+```cpp
+// MovingActor.cpp
+
+#include "MovingActor.h"
+
+```
+
+// RotatingActor.h
+
+...
+
+class UStaticMeshComponent;
+
+UCLASS()
+class HW06_API ARotatingActor : public AActor
+{
+	...
+
+public:
+	ARotatingActor();
+
+public:
+	UStaticMeshComponent* Body;
+
+};
+
+// RotatingActor.cpp
+
+
+#include "RotatingActor.h"
+#include "Components/StaticMeshComponent.h"
+
+ARotatingActor::ARotatingActor()
+{
+	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+}
+
+```cpp
+// MovingActor.h
+
+...
+
+class UStaticMeshComponent;
+
+UCLASS()
+class HW06_API AMovingActor : public AActor
+{
+	...
+
+public:
+	AMovingActor();
+
+public:
+	UStaticMeshComponent* Body;
+	
+};
+
+```
+
+```cpp
+// MovingActor.cpp
+
+#include "MovingActor.h"
+#include "Components/StaticMeshComponent.h"
+
+AMovingActor::AMovingActor()
+{
+	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+}
+```
+
+// RotatingActor.h
+
+...
+class HW06_API ARotatingActor : public AActor
+{
+	...
+
+public:
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* Body;
+
+};
+// MovingActor.h
+
+...
+class HW06_API AMovingActor : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AMovingActor();
+
+public:
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* Body;
+	
+};
+
+// MovingActor.h
+
+...
+class HW06_API AMovingActor : public AActor
+{
+	...
+
+public:
+	...
+
+	virtual void Tick(float DeltaTime) override;
+
+public:
+	...
+	
+};
+// MovingActor.cpp
+
+
+...
+
+AMovingActor::AMovingActor()
+{
+	...
+
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+void AMovingActor::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
+// MovingActor.cpp
+
+
+...
+
+void AMovingActor::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	AddActorLocalOffset(FVector(0.f, 1.f, 0.f));
+}
+
+```cpp
+// MovingActor.h
+
+...
+class HW06_API AMovingActor : public AActor
+{
+	...
+
+public:
+	...
+
+	float MoveDirection;
+
+	float MoveSpeed;
+	
+};
+
+```
+
+```cpp
+// MovingActor.cpp
+
+...
+
+AMovingActor::AMovingActor()
+{
+	...
+
+	MoveDirection = 1.f;
+	// MoveDirection = -1.f;
+	MoveSpeed = 1.f;
+}
+
+void AMovingActor::Tick(float DeltaTime)
+{
+	...
+
+	//AddActorLocalOffset(FVector(0.f, 1.f, 0.f));
+	AddActorLocalOffset(FVector(0.f, MoveSpeed * MoveDirection, 0.f));
+}
+```
+
+```cpp
+// MovingActor.h
+
+...
+class HW06_API AMovingActor : public AActor
+{
+	...
+
+public:
+	...
+
+	float AccumulatedDistance;
+	
+};
+
+```
+
+```cpp
+// MovingActor.cpp
+
+...
+
+AMovingActor::AMovingActor()
+{
+	...
+
+	AccumulatedDistance = 0.0f;
+}
+
+void AMovingActor::Tick(float DeltaTime)
+{
+	...
+
+	//AddActorLocalOffset(FVector(0.f, MoveSpeed * MoveDirection, 0.f));
+
+	AccumulatedDistance += MoveSpeed;
+	if (100.f < AccumulatedDistance)
+	{
+		MoveDirection *= -1.f;
+		AccumulatedDistance = 0.f;
+	}
+	
+	AddActorLocalOffset(FVector(0.f, MoveSpeed * MoveDirection, 0.f));
+}
+
+```
+
+```cpp
+// MovingActor.h
+
+...
+class HW06_API AMovingActor : public AActor
+{
+	...
+
+public:
+	...
+
+	FVector StartLocation;
+
+	float MaxRange;
+	
+};
+
+```
+
+```cpp
+// MovingActor.cpp
+
+...
+
+AMovingActor::AMovingActor()
+{
+	...
+
+	StartLocation = GetActorLocation();
+	MaxRange = 100.f;
+}
+
+void AMovingActor::Tick(float DeltaTime)
+{
+	...
+
+	AccumulatedDistance += MoveSpeed;
+	//if (100.f < AccumulatedDistance)
+	//{
+	//	MoveDirection *= -1.f;
+	//  AccumulatedDistance = 0.f;
+	//}
+	if (MaxRange < AccumulatedDistance)
+	{
+		MoveDirection *= -1.f;
+		AccumulatedDistance = 0.f;
+	}
+
+	AddActorLocalOffset(FVector(0.f, MoveSpeed * MoveDirection, 0.f));
+}
+```
+
+// MovingActor.cpp
+
+...
+
+void AMovingActor::Tick(float DeltaTime)
+{
+	...
+
+	//AddActorLocalOffset(FVector(0.f, MoveSpeed * MoveDirection, 0.f));
+	AddActorLocalOffset(FVector(0.f, MoveSpeed * MoveDirection * DeltaTime, 0.f));
+}
+
+// MovingActor.h
+
+...
+class HW06_API AMovingActor : public AActor
+{
+	...
+
+public:
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* Body;
+
+	float MoveDirection;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MovingActor")
+	float MoveSpeed;
+
+	float AccumulatedDistance;
+
+	FVector StartLocation;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MovingActor")
+	float MaxRange;
+	
+};
